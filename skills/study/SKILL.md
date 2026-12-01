@@ -1,66 +1,102 @@
 ---
 name: study
-description: '[core] v1.0.0 | Human-in-the-Loop (HITL) Iterative Study & Extraction. Orchestrates micro-query extraction, saves verbatim runs, synthesizes results, and freezes for human judgment.'
+description: '[core] v2.0.0 | Human-in-the-Loop (HITL) Iterative Study, Multi-Mode Ground-Truthing & Learning Accelerator. Supports NotebookLM, Open-Web, and Hybrid workflows with micro-query discipline, staged ψ/lab/ outputs, and verification gates.'
 trigger: /study
-argument-hint: "<notebook_id> <prompt_file> [--source-ids <ids>]"
+argument-hint: "<notebook_id | name | topic> [--mode notebooklm|open-web|hybrid] [--source-ids <ids>]"
 metadata:
   origin: oracle-shared-skills
   installer: project
+  version: 2.0.0
 ---
 
-# /study — Human-in-the-Loop Study & Ground-Truthing
+# /study — Human-in-the-Loop Study, Ground-Truthing & Learning Accelerator
 
-## 📜 Philosophical Guidance & Objectives of Iterations
-
-Iterative study is an exploratory process designed to map reality and ground design choices, not to generate a single-turn answer. The workflow MUST follow a progressive zoom-in rhythm:
-
-1. **Iteration 1: High-Level Discovery (Mapping the Landscape)**
-   * **Objective**: Broad conceptual grounding. Map the vocabulary, identify key document sources, define major structural boundaries, and understand the general architecture or rules. Do NOT dive into granular details or specific parameters yet.
-2. **Iteration 2+: Query Refinement (Zooming In on Gaps & Details)**
-   * **Objective**: Zoom in on specific details, formulas, variables, or operational gaps identified during Iteration 1. Run highly focused single-question micro-queries bound to specific source documents to retrieve exact facts.
-3. **Iteration Final: Decoupled Local Harmonization (Anchoring the Decisions)**
-   * **Objective**: Stitch the compiled facts into local project logs or target assets. Keep the synthesis and transformation local in the repository where structure is controlled. Do not ask the AI/NotebookLM to design the final system or change code directly.
+Iterative study maps reality and accelerates Boss's understanding rather than producing one-shot summaries. Follow a progressive zoom-in rhythm across three supported modes (`notebooklm`, `open-web`, `hybrid`).
 
 ---
 
-## 🛡️ Core Protocol Locks (Strictly Mandatory)
+## Core Protocol Locks (Strictly Mandatory)
 
-1. **[Lock] Decision & Integration Gate (State-Changing)**:
-   Once the raw findings are compiled from NotebookLM, the agent MUST stop, present the synthesized decision points/recommendations, and explicitly ask for the human's judgment. The agent MUST NOT call any file-write, replacement, or code execution tools to modify the workspace until the human grants approval in a subsequent turn.
-
+1. **[Lock] Staged Exploration vs. Human Promotion Gate**:
+   - During active exploration, the agent may execute read-only queries and write staging artifacts inside `ψ/lab/<topic>/` (`research-spec.md`, `notebooklm_runs/`, `source-briefs/`, `notes/`, `index.md`, `references.md`, draft `study-report.md`).
+   - Keep `ψ/inbox/` clean for MAW tickets and `/forward` handoffs.
+   - Once the report and notes are compiled and verified, **stop, present the summary and open questions, and ask for Boss's judgment**. Do **not** promote to `ψ/memory/knowledge/`, call `oracle_learn`, or modify target deliverables until approved.
 2. **[Lock] Decision Log Freeze (Anti-Ledger Mutation)**:
-   The agent **MUST NOT** directly write findings to project ledgers or code templates. All findings and options must be written to a local draft log or target workspace file first, and final ledger updates can only be executed when the user invokes the `/seal` skill.
+   - Never directly write findings into `ψ/incubate/<PROJECT>/` ledgers. Formal ledger commits occur only when Boss invokes `/seal`.
 
 ---
 
-## 🔄 The HITL Study Cycle (Sensing → Forge → Harvest → Rhythm)
+## Step 0: Corpus Resolution & Mode Routing (Sensing)
 
-### Step 1: Preflight Alignment (Sensing)
-1. Read the user's research prompt or study objective.
-2. Verify active NotebookLM credentials:
-   ```bash
-   nlm login --check
-   ```
-3. List the source documents registered in the notebook:
-   ```bash
-   nlm list sources <notebook_id>
-   ```
-4. Define the micro-query prompt structure for the current iteration objective. The agent is authorized to iteratively execute read-only queries (using `nlm query`) and compile facts in memory or temporary run folders during the exploration phase without waiting for turn-by-turn approval. All queries to NotebookLM executed during the study session MUST comply with the protocol gates defined in `notebooklm-rules` (`.agents/skills/notebooklm-rules/SKILL.md`).
+1. **Boss-Pointed Fast Path (Default)**:
+   - If Boss supplies a `<notebook_id>` or alias, skip all library scanning; inspect only that notebook (`nlm source list <notebook_id> --json`).
+   - If Boss supplies a **notebook name** or **relevant topic**, run at most **1 O(1) lookup** (`nlm notebook list --title` + local `nlm tag select "<topic>"` + `oracle_search`) to confirm the matching notebook. **Never** crawl `describe` or `source list` across the whole library inside `/study`.
+2. **Abstracted Curation Handoff & Open-Web Fallback**:
+   - `/study` accepts either:
+     - **Notebook Contract**: `<notebook_id>` (plus optional `ψ/lab/<topic>/notebooklm.config.json` and `source-register.csv` — see [references/notebooklm-manifest-schema.md](references/notebooklm-manifest-schema.md)), OR
+     - **Open-Web Contract**: `ψ/lab/<topic>/references.md` (from external curation or Step 0 discovery).
+   - If no notebook exists for a new topic, run parallel 1-ask native Google `search_web` queries across 3–5 topic pillars (plus optional Boss-approved capped `<= 4` `pplx` escalation if gaps remain), screening strictly for primary URLs/DOIs (no bare homepage links) into `ψ/lab/<topic>/references.md`.
+3. **Select Mode & Preflight**:
+   - `notebooklm`: NotebookLM sources only (`nlm login --check` + `nlm source list <id> --json`).
+   - `open-web`: Primary web sources in `ψ/lab/<topic>/references.md`.
+   - `hybrid`: NotebookLM PDFs paired with local structured data (`.xlsx`, `.csv`, `.sqlite`) audited via deterministic Python `--verify` scripts (`/ponytail`).
 
-### Step 2: Query Execution & Verbatim Audit (Forge)
-1. Execute the query using the nlm CLI according to the parameter rules in `notebooklm-rules` (`.agents/skills/notebooklm-rules/SKILL.md`).
-2. Ensure the raw JSON response is saved verbatim inside `notebooklm_runs/`.
+---
 
-### Step 3: Local Harmonization & Synthesis Draft (Harvest)
-1. Read the raw JSONs directly, extract citation-rich snippets and conceptual definitions, and perform the cognitive synthesis using the local project context.
-2. Draft the human-readable Study Synthesis Log markdown file in the designated workspace inbox.
-3. Present this draft to the human to solicit their judgment.
-4. **[Exploratory Iteration Loop]**: The human's feedback steers the next research path (pointing out gaps, introducing project-specific parameters, or requesting specific details). The agent MUST translate this organic direction into refined parameters for the next iteration:
-   * **Adjust Query Scoping**: If the feedback redirects focus to other documents or sections, resolve the correct source UUIDs and update the targeted source IDs.
-   * **Zoom-In Prompting**: If the feedback highlights missing granular details, narrow the next prompt to target only those specific elements.
-   * **Harmonize Constraints**: If the feedback introduces specific project constraints, incorporate these boundaries directly into the local synthesis recommendations.
-   * Loop back to **Step 1** to run the next iteration pass, appending the new findings and citations to the draft Study Synthesis Log before re-submitting to the human.
+## Step 0.5: Research Spec Gate (`ψ/lab/<topic>/research-spec.md`)
 
-### Step 4: Decision Log Freeze (Rhythm)
-1. Write the final approved decisions and recommendations to the target project log or workspace asset.
-2. Move the finalized Study Synthesis Log to the designated repository memory folder as a permanent record of the iterative trace.
+**Mandatory before running extraction queries** (unless Boss has already specified all four items explicitly in the prompt):
+
+1. Ask Boss to clarify and confirm:
+   - **Output**: Target deliverable shape, audience, and tone (e.g., narrative `study-report.md` + atomic `notes/`, policy memo input, technical teardown).
+   - **Scope**: Core questions, geographical/temporal boundaries, depth, and explicit out-of-scope items.
+   - **Constraints**: Mode (`notebooklm`, `open-web`, `hybrid`), allowed/excluded sources, query/quota limits, or deadlines.
+   - **Verification Method**: How claims and numbers will be grounded (e.g., cold read-only audit, `--verify` script on local tables, page-level PDF spot checks).
+2. Write the confirmed answers to `ψ/lab/<topic>/research-spec.md` using [references/atomic-note-template.md](references/atomic-note-template.md) before entering Step 1.
+
+---
+
+## Step 1: Progressive Extraction (Forge)
+
+All NotebookLM CLI operations MUST follow `.agents/skills/notebooklm-ops/SKILL.md`:
+
+1. **Iteration 1 — High-Level Discovery**:
+   - Map terminology, document boundaries, existing vs. missing companion documents, and key tensions inside the scope defined in `research-spec.md`. Do not extract granular table cells yet.
+2. **Iteration 2+ — Micro-Query Refinement (Anti-Bundling Threshold)**:
+   - **Rule**: `1` micro-query = max **`1` table, `1` document section, or `1` focused sub-question**. Never bundle unrelated tables into a broad prompt.
+   - **Execution**: Run queries **serially** (1 at a time per notebook), pinning `--source-ids <single-uuid>` (`-s`) and `--new-conversation` (`-c` only for same-topic drill-down), with `--timeout 180` for heavy/Thai PDFs.
+   - **Verbatim Capture**: Save every raw JSON output in UTF-8 to `ψ/lab/<topic>/notebooklm_runs/` before local extraction.
+   - **Open-Web Parallelism**: For `open-web` fetches, parallel `flash_lite` subagents may run 1-ask `search_web` queries per pillar, verifying primary URLs before drafting notes.
+
+---
+
+## Step 2: Harvest — Study Deliverable Pack (`ψ/lab/<topic>/`)
+
+Design every deliverable backward from `research-spec.md` using [references/atomic-note-template.md](references/atomic-note-template.md):
+
+1. **Narrative Study Report (`study-report.md`)**:
+   - Cohesive prose written for **human reading**, answering the questions in `research-spec.md` with clear narrative flow, inline primary citations, and transparent coverage of source limits, conflicting editions, or any unreadable PDF tables needing visual inspection.
+   - Avoid turning the primary report into fragmented telemetry dashboards; keep it readable end-to-end.
+2. **Notes Overview & Obsidian Atomic Notes (`index.md` + `notes/*.md`)**:
+   - **`index.md`**: Structured overview of `notes/*.md` organized by theme or reading order, linking each atomic note (`[[notes/<slug>|Title]]`) with a 1-line takeaway.
+   - **`notes/*.md`**: One concept per note with `> [!summary]`, mechanism + primary citations, `> [!note]` limits/counter-evidence, and `[[wikilinks]]` (never `file:///` links inside `ψ/` notes).
+3. **Source Register (`references.md`)**:
+   - Verified primary URLs/DOIs or NotebookLM source IDs (`<source_uuid>` / citations) supporting `study-report.md` and `notes/*.md`.
+4. **Optional NotebookLM Studio Study Kit (Mode `notebooklm` / `hybrid`)**:
+   - When Boss wants rapid personal comprehension over an existing notebook, check `nlm usage --json` and offer lightweight Studio outputs (`Study Guide`, `Briefing Doc`, `Interactive` report, `mindmap`, `quiz`, `flashcards`) per `notebooklm-ops` Tier 3.
+
+---
+
+## Step 3: Post-Harvest Verification Gate
+
+Before presenting outputs to Boss, run [references/verification-checklist.md](references/verification-checklist.md):
+- Cold read-only audit (or subagent check) for `research-spec.md` scope compliance, primary-URL specificity, grounded numbers, and transparent treatment of conflicting editions.
+- Deterministic hygiene verification: every `notes/*.md` file indexed in `index.md`, zero bare homepage URLs in `references.md`, zero `file:///` links inside `ψ/` notes, zero open `# To do` markers, UTF-8 validity, and zero banned AI filler (`WP:AISIGNS`).
+
+---
+
+## Step 4: Review, Iteration & Promotion (Rhythm)
+
+1. Present `study-report.md`, `index.md`, and any open caveats or visual check pointers to Boss.
+2. If Boss redirects scope or identifies gaps, update `research-spec.md` and loop back to Step 1 with refined source UUIDs or targeted queries.
+3. Only upon explicit Boss approval: promote vetted atomic notes to `ψ/memory/knowledge/`, register durable learnings via `oracle_learn`, or run `/seal` for formal `ψ/incubate/` ledger commits.

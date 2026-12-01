@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.5.0 - 2026-12-01
+
+Added `notebooklm-ops` (`skills/notebooklm-ops/SKILL.md`), upgraded `/study` to `v2.0.0` (multi-mode + Research Spec gate + narrative report + notes index), and updated `oracle-bootstrap` `.gitignore` provisioning.
+
+- Added `skills/notebooklm-ops/SKILL.md` (with `references/manual-cookie-login.md` and `references/lifecycle-and-studio.md`): explicit NotebookLM (`nlm`) execution guardrails, auth/quota checks, Tier 1–4 permissions, `--new-conversation`, serial 1-UUID queueing, `--timeout 180`, and UTF-8 capture to `ψ/lab/<topic>/notebooklm_runs/`.
+- Updated `skills/study/SKILL.md` (`v2.0.0`) and added `skills/study/references/` (`atomic-note-template.md`, `verification-checklist.md`, `notebooklm-manifest-schema.md`): supports `notebooklm`, `open-web`, and `hybrid` modes, Boss-pointed O(1) routing, mandatory Step 0.5 `research-spec.md` gate, anti-bundling micro-queries, narrative `study-report.md` + `index.md` + Obsidian `notes/*.md`, and cold/deterministic verification gates.
+- Updated `skills/oracle-bootstrap/SKILL.md`: added `.claude/skills/notebooklm-ops/`, `.claude/skills/study/`, and `.claude/skills/undo-ai/` to Step 4 `.gitignore` template.
+
 ## v2.4.0 - 2026-11-28
 
 Added `/study` (`skills/study/SKILL.md`) for Human-in-the-Loop (HITL) iterative study and NotebookLM micro-query extraction.

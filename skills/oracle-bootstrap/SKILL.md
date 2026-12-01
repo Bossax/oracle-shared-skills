@@ -205,6 +205,9 @@ From the target project root:
    .claude/skills/writing-th/
    .claude/skills/shared-skill-release/
    .claude/skills/oracle-bootstrap/
+   .claude/skills/notebooklm-ops/
+   .claude/skills/study/
+   .claude/skills/undo-ai/
    ```
 6. Register the new consumer in `C:\Users\sitth\OracleWorkspace\oracle-shared-skills\consumers.json`.
 
