@@ -30,12 +30,12 @@ Iterative study maps reality and accelerates Boss's understanding rather than pr
 
 1. **Boss-Pointed Fast Path (Default)**:
    - If Boss supplies a `<notebook_id>` or alias, skip all library scanning; inspect only that notebook (`nlm source list <notebook_id> --json`).
-   - If Boss supplies a **notebook name** or **relevant topic**, run at most **1 O(1) lookup** (`nlm notebook list --title` + local `nlm tag select "<topic>"` + `oracle_search`) to confirm the matching notebook. **Never** crawl `describe` or `source list` across the whole library inside `/study`.
+   - If Boss supplies a **notebook name** or **relevant topic**, run at most **1 O(1) lookup** (`ψ/memory/knowledge/*-notebook-catalog.md` + `nlm notebook list --title` + local `nlm tag select "<topic>"` + `oracle_search`) to confirm the matching notebook. **Never** crawl `describe` or `source list` across the whole library inside `/study`.
 2. **Abstracted Curation Handoff & Open-Web Fallback**:
    - `/study` accepts either:
-     - **Notebook Contract**: `<notebook_id>` (plus optional `ψ/lab/<topic>/notebooklm.config.json` and `source-register.csv` — see [references/notebooklm-manifest-schema.md](references/notebooklm-manifest-schema.md)), OR
+     - **Notebook Contract**: `<notebook_id>` (plus optional `ψ/lab/<topic>/notebooklm.config.json` and `source-register.csv` from `/notebooklm-curate` — see [references/notebooklm-manifest-schema.md](references/notebooklm-manifest-schema.md)), OR
      - **Open-Web Contract**: `ψ/lab/<topic>/references.md` (from external curation or Step 0 discovery).
-   - If no notebook exists for a new topic, run parallel 1-ask native Google `search_web` queries across 3–5 topic pillars (plus optional Boss-approved capped `<= 4` `pplx` escalation if gaps remain), screening strictly for primary URLs/DOIs (no bare homepage links) into `ψ/lab/<topic>/references.md`.
+   - If no notebook exists for a new topic and Boss wants a curated NotebookLM notebook first, hand off to `/notebooklm-curate --discovery`. Otherwise, for `open-web` fallback, run parallel 1-ask native Google `search_web` queries across 3–5 topic pillars (plus optional Boss-approved capped `<= 4` `pplx` escalation if gaps remain), screening strictly for primary URLs/DOIs (no bare homepage links) into `ψ/lab/<topic>/references.md`.
 3. **Select Mode & Preflight**:
    - `notebooklm`: NotebookLM sources only (`nlm login --check` + `nlm source list <id> --json`).
    - `open-web`: Primary web sources in `ψ/lab/<topic>/references.md`.

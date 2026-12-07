@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.6.0 - 2026-12-07
+
+Added `notebooklm-curate` (`skills/notebooklm-curate/SKILL.md`) for NotebookLM library curation and per-Oracle routing catalogs, and updated `/study` Step 0 to resolve `*-notebook-catalog.md`.
+
+- Added `skills/notebooklm-curate/SKILL.md` (with `references/curation-plan-template.md` and `references/catalog-template.md`): supports `--discovery` and `--reorganize` with automatic mode selection via O(1) lookup, a human-approved `curation-plan.md` gate, uncertain local filename confirmation, verify-before-delete protection, a 20–30 source soft cap, and per-Oracle `ψ/memory/knowledge/<prefix>-notebook-catalog.md` maintenance.
+- Updated `skills/study/SKILL.md`: added `ψ/memory/knowledge/*-notebook-catalog.md` to Step 0 O(1) lookup and linked new-topic curation requests to `/notebooklm-curate --discovery`.
+
 ## v2.5.0 - 2026-12-01
 
 Added `notebooklm-ops` (`skills/notebooklm-ops/SKILL.md`), upgraded `/study` to `v2.0.0` (multi-mode + Research Spec gate + narrative report + notes index), and updated `oracle-bootstrap` `.gitignore` provisioning.
