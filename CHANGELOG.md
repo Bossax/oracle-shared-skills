@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.8.0 - 2026-12-25
+
+Added `dashboard-design-rules` (`skills/dashboard-design-rules/SKILL.md`) for on-demand, project-agnostic dashboard UI/UX, layout, table, map, language, and sponsor-changelog rules.
+
+- Added `skills/dashboard-design-rules/SKILL.md`: separates reusable personal design craft (evergreen headers, full-width landing cards, structured tables sized to text, colored category pills, minimal KPI strips, full-country overview zoom + detail auto-centering, missing-data vs. zero visibility, primary-language-first copy with `*` proxy notes, task-based tabs with Methodology last, sponsor-facing changelogs with zero technical artifacts) from product-specific `DESIGN.md` overrides.
+
 ## v2.7.0 - 2026-12-25
 
 Added `docx-to-md` (`skills/docx-to-md/SKILL.md`) to convert Word (`.docx`) files to clean GFM Markdown via Pandoc.
