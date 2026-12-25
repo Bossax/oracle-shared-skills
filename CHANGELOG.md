@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.7.0 - 2026-12-25
+
+Added `docx-to-md` (`skills/docx-to-md/SKILL.md`) to convert Word (`.docx`) files to clean GFM Markdown via Pandoc.
+
+- Added `skills/docx-to-md/SKILL.md` and `skills/docx-to-md/scripts/convert-docx-to-md.ps1`: checks `$LASTEXITCODE` after Pandoc, defaults `--extract-media` to `<baseName>_media` to avoid collisions, adds `-TrackChanges` (`accept` / `reject` / `all`), and warns when `word/comments.xml` is detected inside the `.docx` archive.
+
 ## v2.6.0 - 2026-12-07
 
 Added `notebooklm-curate` (`skills/notebooklm-curate/SKILL.md`) for NotebookLM library curation and per-Oracle routing catalogs, and updated `/study` Step 0 to resolve `*-notebook-catalog.md`.
